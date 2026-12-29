@@ -10,10 +10,18 @@ import puppeteer from 'puppeteer';
 		page = await browser.newPage();
 		await page.goto('http://localhost/');
 
+		await page.waitForSelector('button');
+		await page.waitForFunction(() =>
+			window.Meteor &&
+			Meteor.status().connected &&
+			document.querySelector('p')?.textContent.includes('0 times'),
+		);
+
 		await page.click('button');
 		await page.click('button');
 		await page.click('button');
 
+		await page.waitForFunction(() => document.querySelector('p')?.textContent.includes('3 times'), { timeout: 5000 });
 		const element = await page.$('p');
 		message = await page.evaluate(element => element.textContent, element);
 	} catch (error) {
